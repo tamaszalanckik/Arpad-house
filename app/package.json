@@ -1,0 +1,11 @@
+{
+  "name": "app",
+  "scripts": {
+    "start:server": "npm run dev --prefix \"server\"",
+    "start:client": "npm run dev --prefix \"client\"",
+    "start": "concurrently \"npm run start:server\" \"npm run start:client\""
+  },
+  "dependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
