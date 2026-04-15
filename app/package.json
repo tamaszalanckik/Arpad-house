@@ -3,7 +3,8 @@
   "scripts": {
     "start:server": "npm run dev --prefix \"server\"",
     "start:client": "npm run dev --prefix \"client\"",
-    "start": "concurrently \"npm run start:server\" \"npm run start:client\""
+    "start": "concurrently \"npm run start:server\" \"npm run start:client\"",
+    "download": "npm install && npm install --prefix \"client\" && npm install --prefix \"client\""
   },
   "dependencies": {
     "concurrently": "^9.2.1"
