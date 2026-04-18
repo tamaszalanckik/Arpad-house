@@ -1,5 +1,5 @@
 # Arpad-house
-## Installation dependencies
+## Install dependencies
 1. cd app
 2. npm run download
 
