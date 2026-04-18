@@ -4,9 +4,17 @@
     "start:server": "npm run dev --prefix \"server\"",
     "start:client": "npm run dev --prefix \"client\"",
     "start": "concurrently \"npm run start:server\" \"npm run start:client\"",
-    "download": "npm install && npm install --prefix \"client\" && npm install --prefix \"client\""
+    "download": "npm install && npm install --prefix \"client\" && npm install --prefix \"client\"",
+    "format": "prettier --check .",
+    "check": "prettier --write . && eslint --fix"
   },
   "dependencies": {
-    "concurrently": "^9.2.1"
-  }
+    "concurrently": "^9.2.1",
+    "eslint": "^10.2.1",
+    "prettier": "^3.8.1"
+  },
+  "devDependencies": {
+    "@tanstack/eslint-config": "latest"
+  },
+  "type": "module"
 }
