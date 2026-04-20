@@ -1,9 +1,16 @@
-import { Hono } from 'hono';
+import express from 'express';
+import cors from 'cors';
 
-const app = new Hono();
+const app = express();
+const port = 80;
 
-app.get('/', (c) => {
-  return c.text('Hello Hono!');
+app.use(express.json());
+app.use(cors());
+
+app.get('/', (req, res) => {
+    return res.send('Hello World!');
 });
 
-export default app;
+app.listen(port, () => {
+    console.log('Server listens ' + port);
+});
