@@ -1,0 +1,18 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model kings {
+  id               Int     @id @default(autoincrement())
+  name             String
+  reign_start      Int?
+  reign_end        Int?
+  coronation_place String?
+  info             String?
+}
