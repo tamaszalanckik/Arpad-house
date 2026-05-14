@@ -10,33 +10,43 @@
 
 import { Route as rootRouteImport } from './routes/__root';
 import { Route as IndexRouteImport } from './routes/index';
+import { Route as KingsNameRouteImport } from './routes/kings/$name';
 
 const IndexRoute = IndexRouteImport.update({
     id: '/',
     path: '/',
     getParentRoute: () => rootRouteImport,
 } as any);
+const KingsNameRoute = KingsNameRouteImport.update({
+    id: '/kings/$name',
+    path: '/kings/$name',
+    getParentRoute: () => rootRouteImport,
+} as any);
 
 export interface FileRoutesByFullPath {
     '/': typeof IndexRoute;
+    '/kings/$name': typeof KingsNameRoute;
 }
 export interface FileRoutesByTo {
     '/': typeof IndexRoute;
+    '/kings/$name': typeof KingsNameRoute;
 }
 export interface FileRoutesById {
     __root__: typeof rootRouteImport;
     '/': typeof IndexRoute;
+    '/kings/$name': typeof KingsNameRoute;
 }
 export interface FileRouteTypes {
     fileRoutesByFullPath: FileRoutesByFullPath;
-    fullPaths: '/';
+    fullPaths: '/' | '/kings/$name';
     fileRoutesByTo: FileRoutesByTo;
-    to: '/';
-    id: '__root__' | '/';
+    to: '/' | '/kings/$name';
+    id: '__root__' | '/' | '/kings/$name';
     fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
     IndexRoute: typeof IndexRoute;
+    KingsNameRoute: typeof KingsNameRoute;
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +58,19 @@ declare module '@tanstack/react-router' {
             preLoaderRoute: typeof IndexRouteImport;
             parentRoute: typeof rootRouteImport;
         };
+        '/kings/$name': {
+            id: '/kings/$name';
+            path: '/kings/$name';
+            fullPath: '/kings/$name';
+            preLoaderRoute: typeof KingsNameRouteImport;
+            parentRoute: typeof rootRouteImport;
+        };
     }
 }
 
 const rootRouteChildren: RootRouteChildren = {
     IndexRoute: IndexRoute,
+    KingsNameRoute: KingsNameRoute,
 };
 export const routeTree = rootRouteImport
     ._addFileChildren(rootRouteChildren)
