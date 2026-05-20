@@ -1,155 +1,235 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { createFileRoute, notFound, useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
+import { King } from './-king';
+import '../../styles.css';
 
 export const Route = createFileRoute('/kings/$name')({
+    loader: async ({ params }) => {
+        const res = await fetch('http://localhost:80/api/kings/' + params.name);
+
+        if (!res.ok) {
+            throw notFound();
+        }
+
+        const data = await res.json();
+        const parsed = data[0];
+
+        if (!parsed) {
+            throw notFound();
+        }
+
+        return {
+            name: parsed.name,
+            reign_start: parsed.reign_start,
+            reign_end: parsed.reign_end,
+            coronation_place: parsed.coronation_place,
+            info: parsed.info,
+        };
+    },
     component: PostComponent,
 });
 
-class King {
-    public name: string;
-    public reign_start: number;
-    public reign_end: number;
-    public coronation_place: string;
-    public info: string;
-
-    constructor(
-        name: string,
-        reign_start: number,
-        reign_end: number,
-        coronation_place: string,
-        info: string
-    ) {
-        this.name = name;
-        this.reign_start = reign_start;
-        this.reign_end = reign_end;
-        this.coronation_place = coronation_place;
-        this.info = info;
-    }
-}
-
 function PostComponent() {
     const navigate = useNavigate();
-    const { name } = Route.useParams();
-    const [king, setKing] = useState<King>();
-    const [originKing, setOriginKing] = useState<King>();
+
+    const loadedKing = Route.useLoaderData();
+
+    const [king, setKing] = useState<King>(
+        new King(
+            loadedKing.name,
+            loadedKing.reign_start,
+            loadedKing.reign_end,
+            loadedKing.coronation_place,
+            loadedKing.info
+        )
+    );
+    const [originKing, setOriginKing] = useState<King>(
+        new King(
+            loadedKing.name,
+            loadedKing.reign_start,
+            loadedKing.reign_end,
+            loadedKing.coronation_place,
+            loadedKing.info
+        )
+    );
+
     const [update, setUpdate] = useState<boolean>(false);
 
-    useEffect(() => {
-        fetch('http://localhost:80/api/kings/' + name)
-            .then((res) => res.json())
-            .then((data) => {
-                const parsed = JSON.parse(data)[0];
-                const name = parsed.name;
-                const reign_start = parsed.reign_start;
-                const reign_end = parsed.reign_end;
-                const coronation_place = parsed.coronation_place;
-                const info = parsed.info;
-                const temp = new King(
-                    name,
-                    reign_start,
-                    reign_end,
-                    coronation_place,
-                    info
-                );
-                setKing(temp);
-                setOriginKing(temp);
-            })
-            .catch((err) => console.log(err));
-    }, [update]);
     return (
-        <>
-            <button onClick={() => navigate({ to: `/` })}>home</button>
+        <div className="arpad-view-container">
+            <div className="form-header">
+                <button
+                    className="home-button"
+                    onClick={() => navigate({ to: `/` })}
+                >
+                    ← Főoldal
+                </button>
+                <span className="realm-badge">Regnum Hungariae</span>
+            </div>
+
             {update ? (
-                <>
-                    <input
-                        type="text"
-                        onChange={(e: any) =>
-                            setKing((prev: any) => ({
-                                ...prev,
-                                name: e.target.value,
-                            }))
-                        }
-                        value={king?.name}
-                    ></input>
-                    <input
-                        type="number"
-                        onChange={(e: any) =>
-                            setKing((prev: any) => ({
-                                ...prev,
-                                reign_start: e.target.value,
-                            }))
-                        }
-                        value={king?.reign_start}
-                    ></input>
-                    <input
-                        type="text"
-                        onChange={(e: any) =>
-                            setKing((prev: any) => ({
-                                ...prev,
-                                coronation_place: e.target.value,
-                            }))
-                        }
-                        value={king?.coronation_place}
-                    ></input>
-                    <input
-                        type="number"
-                        onChange={(e: any) =>
-                            setKing((prev: any) => ({
-                                ...prev,
-                                reign_end: e.target.value,
-                            }))
-                        }
-                        value={king?.reign_end}
-                    ></input>
-                    <input
-                        type="text"
-                        onChange={(e: any) =>
-                            setKing((prev: any) => ({
-                                ...prev,
-                                info: e.target.value,
-                            }))
-                        }
-                        value={king?.info}
-                    ></input>
-                </>
+                <div className="edit-form-grid">
+                    <div className="form-group">
+                        <label>Uralkodó neve</label>
+                        <input
+                            className="arpad-input"
+                            type="text"
+                            onChange={(e: any) =>
+                                setKing((prev: any) => ({
+                                    ...prev,
+                                    name: e.target.value,
+                                }))
+                            }
+                            value={king.name}
+                            maxLength={70}
+                            required
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label>Uralkodás kezdete (év)</label>
+                        <input
+                            className="arpad-input"
+                            type="number"
+                            onChange={(e: any) =>
+                                setKing((prev: any) => ({
+                                    ...prev,
+                                    reign_start: e.target.value,
+                                }))
+                            }
+                            value={king.reign_start}
+                            required
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label>Koronázás helyszíne</label>
+                        <input
+                            className="arpad-input"
+                            type="text"
+                            onChange={(e: any) =>
+                                setKing((prev: any) => ({
+                                    ...prev,
+                                    coronation_place: e.target.value,
+                                }))
+                            }
+                            value={king.coronation_place}
+                            maxLength={50}
+                            required
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label>Uralkodás vége (év)</label>
+                        <input
+                            className="arpad-input"
+                            type="number"
+                            onChange={(e: any) =>
+                                setKing((prev: any) => ({
+                                    ...prev,
+                                    reign_end: e.target.value,
+                                }))
+                            }
+                            value={king.reign_end}
+                            required
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label>Történelmi háttér / Leírás</label>
+                        <textarea
+                            className="arpad-input"
+                            rows={4}
+                            onChange={(e: any) =>
+                                setKing((prev: any) => ({
+                                    ...prev,
+                                    info: e.target.value,
+                                }))
+                            }
+                            value={king.info}
+                            maxLength={300}
+                            required
+                        />
+                    </div>
+                </div>
             ) : (
-                <>
-                    <h1>{king?.name}</h1>
-                    <h2>
-                        {king?.reign_start} ({king?.coronation_place}) -{' '}
-                        {king?.reign_end}
+                <div className="chronicle-page">
+                    <h1 className="king-title">{king.name}</h1>
+                    <h2 className="king-meta">
+                        {king.reign_start} – {king.reign_end} &nbsp;|&nbsp;
+                        Koronázva: {king.coronation_place}
                     </h2>
-                    <pre>{king?.info}</pre>
-                </>
+                    <p className="king-info-text">{king.info}</p>
+                </div>
             )}
 
-            <button
-                onClick={() => {
-                    if (update) {
+            <div className="action-actions">
+                <button
+                    className={update ? 'btn-secondary' : 'btn-primary'}
+                    onClick={() => {
+                        if (update) {
+                            const data = {
+                                method: 'PUT',
+                                headers: {
+                                    Accept: 'application/json',
+                                    'Content-Type': 'application/json',
+                                },
+                                body: JSON.stringify(king),
+                            };
+                            fetch(
+                                'http://localhost:80/api/kings/' +
+                                    encodeURIComponent(
+                                        originKing.name +
+                                            '|' +
+                                            originKing.reign_start
+                                    ),
+                                data
+                            )
+                                .then(() => {
+                                    setOriginKing(
+                                        new King(
+                                            king.name,
+                                            king.reign_start,
+                                            king.reign_end,
+                                            king.coronation_place,
+                                            king.info
+                                        )
+                                    );
+                                })
+                                .catch((err: any) => console.log(err));
+                        }
+                        setUpdate(!update);
+                    }}
+                >
+                    {update ? 'Módosítások mentése' : 'Adatok szerkesztése'}
+                </button>
+
+                <button
+                    className="btn-danger"
+                    onClick={() => {
                         const data = {
-                            method: 'PUT',
+                            method: 'DELETE',
                             headers: {
                                 Accept: 'application/json',
                                 'Content-Type': 'application/json',
                             },
-                            body: JSON.stringify({ king }),
                         };
                         fetch(
-                            'http://localhost:80/api/kings/update/' +
+                            'http://localhost:80/api/kings/' +
                                 encodeURIComponent(
-                                    originKing?.name +
+                                    originKing.name +
                                         '|' +
-                                        originKing?.reign_start
+                                        originKing.reign_start
                                 ),
                             data
-                        ).catch((err: any) => console.log(err));
-                    }
-                    setTimeout(() => setUpdate(!update), 100);
-                }}
-            >
-                update
-            </button>
-            <button>delete</button>
-        </>
+                        )
+                            .then(() => navigate({ to: `/` }))
+                            .catch((err) => console.log(err));
+                    }}
+                >
+                    Törlés
+                </button>
+            </div>
+        </div>
     );
 }

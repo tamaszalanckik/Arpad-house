@@ -1,5 +1,12 @@
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router';
+import {
+    HeadContent,
+    Outlet,
+    Scripts,
+    createRootRoute,
+} from '@tanstack/react-router';
+import NotFound from './-$';
 
+import { ToastProvider } from './toast';
 import appCss from '../styles.css?url';
 
 export const Route = createRootRoute({
@@ -16,6 +23,7 @@ export const Route = createRootRoute({
                 title: 'Árpád-ház',
             },
         ],
+
         links: [
             {
                 rel: 'stylesheet',
@@ -23,7 +31,10 @@ export const Route = createRootRoute({
             },
         ],
     }),
+
+    component: Outlet,
     shellComponent: RootDocument,
+    notFoundComponent: NotFound,
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
@@ -32,8 +43,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             <head>
                 <HeadContent />
             </head>
+
             <body>
-                {children}
+                <ToastProvider>{children}</ToastProvider>
                 <Scripts />
             </body>
         </html>
