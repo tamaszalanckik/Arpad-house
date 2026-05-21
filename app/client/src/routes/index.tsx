@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useRef, useEffect, useState } from 'react';
-import { useToast } from './toast';
+import { useToast } from './-toast';
 import '../styles.css';
 
 export const Route = createFileRoute('/')({
@@ -39,8 +39,10 @@ function RouteComponent() {
             })
             .catch((err) => {
                 showToast({
-                    title: 'Request Failed',
-                    message: err?.message || 'Something went wrong.',
+                    title: 'Sikertelen kérés',
+                    message:
+                        err?.message ||
+                        'Valami hiba történt.',
                     type: 'error',
                     duration: 4000,
                 });

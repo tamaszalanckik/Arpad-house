@@ -6,7 +6,7 @@ import {
 } from '@tanstack/react-router';
 import NotFound from './-$';
 
-import { ToastProvider } from './toast';
+import { ToastProvider } from './-toast';
 import appCss from '../styles.css?url';
 
 export const Route = createRootRoute({

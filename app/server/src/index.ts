@@ -49,16 +49,16 @@ function checkData(req: CustomRequest, res: Response, next: NextFunction) {
 
     if (!param || typeof param !== 'string') {
         return res.status(400).json({
-            message: 'Invalid identifier parameter',
-            title: 'Invalid Parameter',
+            message: 'Érvénytelen azonosító paraméter',
+            title: 'Érvénytelen paraméter',
             type: 'error',
         });
     }
 
     if (!param.includes('|')) {
         return res.status(400).json({
-            message: 'Not correct identifier format',
-            title: 'Invalid Format',
+            message: 'Nem megfelelő azonosító formátum',
+            title: 'Érvénytelen formátum',
             type: 'error',
         });
     }
@@ -67,8 +67,8 @@ function checkData(req: CustomRequest, res: Response, next: NextFunction) {
 
     if (temp.length !== 2) {
         return res.status(400).json({
-            message: 'Invalid identifier format',
-            title: 'Invalid Format',
+            message: 'Érvénytelen azonosító formátum',
+            title: 'Érvénytelen formátum',
             type: 'error',
         });
     }
@@ -78,24 +78,24 @@ function checkData(req: CustomRequest, res: Response, next: NextFunction) {
 
     if (!kingName) {
         return res.status(400).json({
-            message: 'King name is required',
-            title: 'Missing Name',
+            message: 'A király neve kötelező',
+            title: 'Hiányzó név',
             type: 'warning',
         });
     }
 
     if (isNaN(reignStart)) {
         return res.status(400).json({
-            message: 'Reign start must be a valid number',
-            title: 'Invalid Number',
+            message: 'Az uralkodás kezdete érvényes szám kell legyen',
+            title: 'Érvénytelen szám',
             type: 'error',
         });
     }
 
     if (reignStart < 0 || reignStart > 2026) {
         return res.status(400).json({
-            message: 'Reign start is out of valid range',
-            title: 'Invalid Range',
+            message: 'Az uralkodás kezdete kívül esik az érvényes tartományon',
+            title: 'Érvénytelen tartomány',
             type: 'warning',
         });
     }
@@ -113,8 +113,8 @@ function checkKing(req: Request, res: Response, next: NextFunction) {
 
     if (!king) {
         return res.status(400).json({
-            message: 'Request body is missing',
-            title: 'Missing Body',
+            message: 'Hiányzik a kérés törzse',
+            title: 'Hiányzó törzs',
             type: 'error',
         });
     }
@@ -129,8 +129,8 @@ function checkKing(req: Request, res: Response, next: NextFunction) {
         reign_end === undefined
     ) {
         return res.status(422).json({
-            message: 'Missing required king fields',
-            title: 'Missing Fields',
+            message: 'Hiányoznak kötelező király adatok',
+            title: 'Hiányzó mezők',
             type: 'warning',
         });
     }
@@ -140,8 +140,8 @@ function checkKing(req: Request, res: Response, next: NextFunction) {
         !/^-?\d+$/.test(String(reign_end))
     ) {
         return res.status(422).json({
-            message: 'Reign years must be valid integers',
-            title: 'Invalid Years',
+            message: 'Az uralkodási éveknek érvényes egész számoknak kell lenniük',
+            title: 'Érvénytelen évek',
             type: 'error',
         });
     }
@@ -163,7 +163,7 @@ app.get('/api/kings/short', async (_, res: Response) => {
         return res.status(200).json(sorted);
     } catch (err) {
         return res.status(500).json({
-            error: 'Failed to fetch kings',
+            message: 'Nem sikerült lekérni a királyokat',
         });
     }
 });
@@ -174,7 +174,7 @@ app.get('/api/kings/short/:string', async (req: Request, res: Response) => {
 
         if (!string || typeof string !== 'string') {
             return res.status(400).json({
-                error: 'Invalid search string',
+                message: 'Érvénytelen keresési szöveg',
             });
         }
 
@@ -198,7 +198,7 @@ app.get('/api/kings/short/:string', async (req: Request, res: Response) => {
         return res.status(200).json(sorted);
     } catch (err) {
         return res.status(500).json({
-            error: 'Failed to search kings',
+            message: 'Nem sikerült keresni a királyok között',
         });
     }
 });
@@ -209,7 +209,7 @@ app.get('/api/kings/:string', async (req: Request, res: Response) => {
 
         if (!param || typeof param !== 'string') {
             return res.status(400).json({
-                error: 'Invalid king name',
+                message: 'Érvénytelen királynév',
             });
         }
 
@@ -224,14 +224,14 @@ app.get('/api/kings/:string', async (req: Request, res: Response) => {
 
         if (king.length === 0) {
             return res.status(404).json({
-                error: 'King not found',
+                message: 'A király nem található',
             });
         }
 
         return res.status(200).json(king);
     } catch (err) {
         return res.status(500).json({
-            error: 'Failed to fetch king',
+            message: 'Nem sikerült lekérni a királyt',
         });
     }
 });
@@ -271,21 +271,21 @@ app.put(
 
             if (updated.count === 0) {
                 return res.status(404).json({
-                    message: 'King not found',
-                    title: 'Not Found',
+                    message: 'A király nem található',
+                    title: 'Nem található',
                     type: 'error',
                 });
             }
 
             return res.status(200).json({
-                message: 'King updated successfully',
-                title: 'Update Successful',
+                message: 'A király sikeresen frissítve',
+                title: 'Sikeres frissítés',
                 type: 'success',
             });
         } catch (err) {
             return res.status(500).json({
-                message: 'Failed to update king',
-                title: 'Server Error',
+                message: 'Nem sikerült frissíteni a királyt',
+                title: 'Szerverhiba',
                 type: 'error',
             });
         }
@@ -317,21 +317,21 @@ app.delete(
 
             if (deleted.count === 0) {
                 return res.status(404).json({
-                    message: 'King not found',
-                    title: 'Not Found',
+                    message: 'A király nem található',
+                    title: 'Nem található',
                     type: 'error',
                 });
             }
 
             return res.status(200).json({
-                message: 'King deleted successfully',
-                title: 'Delete Successful',
+                message: 'A király sikeresen törölve',
+                title: 'Sikeres törlés',
                 type: 'success',
             });
         } catch (err) {
             return res.status(500).json({
-                message: 'Failed to delete king',
-                title: 'Server Error',
+                message: 'Nem sikerült törölni a királyt',
+                title: 'Szerverhiba',
                 type: 'error',
             });
         }
@@ -363,8 +363,8 @@ app.post(
 
             if (existing) {
                 return res.status(409).json({
-                    message: 'King already exists with this reign start',
-                    title: 'Duplicate King',
+                    message: 'Már létezik király ezzel az uralkodási kezdettel',
+                    title: 'Duplikált király',
                     type: 'warning',
                 });
             }
@@ -380,15 +380,15 @@ app.post(
             });
 
             return res.status(201).json({
-                message: 'King created successfully',
-                title: 'Creation Successful',
+                message: 'A király sikeresen létrehozva',
+                title: 'Sikeres létrehozás',
                 type: 'success',
                 name: createdKing.name,
             });
         } catch (err) {
             return res.status(500).json({
-                message: 'Failed to create king',
-                title: 'Server Error',
+                message: 'Nem sikerült létrehozni a királyt',
+                title: 'Szerverhiba',
                 type: 'error',
             });
         }

@@ -1,7 +1,7 @@
 import { createFileRoute, notFound, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { King } from './-king';
-import { useToast } from '../toast';
+import { useToast } from '../-toast';
 import '../../styles.css';
 
 export const Route = createFileRoute('/kings/$name')({
@@ -177,9 +177,8 @@ function PostComponent() {
                                 king.info == ''
                             ) {
                                 showToast({
-                                    title: 'Missing Fields',
-                                    message:
-                                        'Please fill out all required fields.',
+                                    title: 'Hiányzó mezők',
+                                    message: 'Kérjük, töltsön ki minden kötelező mezőt.',
                                     type: 'warning',
                                     duration: 4000,
                                 });
@@ -228,10 +227,10 @@ function PostComponent() {
                                 })
                                 .catch((err) => {
                                     showToast({
-                                        title: 'Request Failed',
+                                        title: 'Sikertelen kérés',
                                         message:
                                             err?.message ||
-                                            'Something went wrong.',
+                                            'Valami hiba történt.',
                                         type: 'error',
                                         duration: 4000,
                                     });
@@ -262,29 +261,30 @@ function PostComponent() {
                                 ),
                             data
                         )
-                            .then(async (res) => {
-                                const json = await res.json();
+                        .then(async (res) => {
+                            const json = await res.json();
 
-                                showToast({
-                                    title: json.title,
-                                    message: json.message,
-                                    type: json.type,
-                                    duration: 4000,
-                                });
-
-                                if (!res.ok) return;
-
-                                navigate({ to: `/` });
-                            })
-                            .catch((err) => {
-                                showToast({
-                                    title: 'Request Failed',
-                                    message:
-                                        err?.message || 'Something went wrong.',
-                                    type: 'error',
-                                    duration: 4000,
-                                });
+                            showToast({
+                                title: json.title,
+                                message: json.message,
+                                type: json.type,
+                                duration: 4000,
                             });
+
+                            if (!res.ok) return;
+
+                            navigate({ to: `/` });
+                        })
+                        .catch((err) => {
+                            showToast({
+                                title: 'Sikertelen kérés',
+                                message:
+                                    err?.message ||
+                                    'Valami hiba történt.',
+                                type: 'error',
+                                duration: 4000,
+                            });
+                        });
                     }}
                 >
                     Törlés

@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { King } from './-king';
-import { useToast } from '../toast';
+import { useToast } from '../-toast';
 
 export const Route = createFileRoute('/kings/create')({
     component: RouteComponent,
@@ -124,8 +124,8 @@ function RouteComponent() {
                         king.info == ''
                     ) {
                         showToast({
-                            title: 'Missing Fields',
-                            message: 'Please fill out all required fields.',
+                            title: 'Hiányzó mezők',
+                            message: 'Kérjük, töltsön ki minden kötelező mezőt.',
                             type: 'warning',
                             duration: 4000,
                         });
@@ -159,9 +159,10 @@ function RouteComponent() {
                         })
                         .catch((err) => {
                             showToast({
-                                title: 'Request Failed',
+                                title: 'Sikertelen kérés',
                                 message:
-                                    err?.message || 'Something went wrong.',
+                                    err?.message ||
+                                    'Valami hiba történt.',
                                 type: 'error',
                                 duration: 4000,
                             });

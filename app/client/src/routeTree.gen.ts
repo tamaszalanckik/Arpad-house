@@ -8,97 +8,97 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root';
-import { Route as IndexRouteImport } from './routes/index';
-import { Route as KingsCreateRouteImport } from './routes/kings/create';
-import { Route as KingsNameRouteImport } from './routes/kings/$name';
+import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
+import { Route as KingsCreateRouteImport } from './routes/kings/create'
+import { Route as KingsNameRouteImport } from './routes/kings/$name'
 
 const IndexRoute = IndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => rootRouteImport,
-} as any);
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const KingsCreateRoute = KingsCreateRouteImport.update({
-    id: '/kings/create',
-    path: '/kings/create',
-    getParentRoute: () => rootRouteImport,
-} as any);
+  id: '/kings/create',
+  path: '/kings/create',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const KingsNameRoute = KingsNameRouteImport.update({
-    id: '/kings/$name',
-    path: '/kings/$name',
-    getParentRoute: () => rootRouteImport,
-} as any);
+  id: '/kings/$name',
+  path: '/kings/$name',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
-    '/': typeof IndexRoute;
-    '/kings/$name': typeof KingsNameRoute;
-    '/kings/create': typeof KingsCreateRoute;
+  '/': typeof IndexRoute
+  '/kings/$name': typeof KingsNameRoute
+  '/kings/create': typeof KingsCreateRoute
 }
 export interface FileRoutesByTo {
-    '/': typeof IndexRoute;
-    '/kings/$name': typeof KingsNameRoute;
-    '/kings/create': typeof KingsCreateRoute;
+  '/': typeof IndexRoute
+  '/kings/$name': typeof KingsNameRoute
+  '/kings/create': typeof KingsCreateRoute
 }
 export interface FileRoutesById {
-    __root__: typeof rootRouteImport;
-    '/': typeof IndexRoute;
-    '/kings/$name': typeof KingsNameRoute;
-    '/kings/create': typeof KingsCreateRoute;
+  __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
+  '/kings/$name': typeof KingsNameRoute
+  '/kings/create': typeof KingsCreateRoute
 }
 export interface FileRouteTypes {
-    fileRoutesByFullPath: FileRoutesByFullPath;
-    fullPaths: '/' | '/kings/$name' | '/kings/create';
-    fileRoutesByTo: FileRoutesByTo;
-    to: '/' | '/kings/$name' | '/kings/create';
-    id: '__root__' | '/' | '/kings/$name' | '/kings/create';
-    fileRoutesById: FileRoutesById;
+  fileRoutesByFullPath: FileRoutesByFullPath
+  fullPaths: '/' | '/kings/$name' | '/kings/create'
+  fileRoutesByTo: FileRoutesByTo
+  to: '/' | '/kings/$name' | '/kings/create'
+  id: '__root__' | '/' | '/kings/$name' | '/kings/create'
+  fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-    IndexRoute: typeof IndexRoute;
-    KingsNameRoute: typeof KingsNameRoute;
-    KingsCreateRoute: typeof KingsCreateRoute;
+  IndexRoute: typeof IndexRoute
+  KingsNameRoute: typeof KingsNameRoute
+  KingsCreateRoute: typeof KingsCreateRoute
 }
 
 declare module '@tanstack/react-router' {
-    interface FileRoutesByPath {
-        '/': {
-            id: '/';
-            path: '/';
-            fullPath: '/';
-            preLoaderRoute: typeof IndexRouteImport;
-            parentRoute: typeof rootRouteImport;
-        };
-        '/kings/create': {
-            id: '/kings/create';
-            path: '/kings/create';
-            fullPath: '/kings/create';
-            preLoaderRoute: typeof KingsCreateRouteImport;
-            parentRoute: typeof rootRouteImport;
-        };
-        '/kings/$name': {
-            id: '/kings/$name';
-            path: '/kings/$name';
-            fullPath: '/kings/$name';
-            preLoaderRoute: typeof KingsNameRouteImport;
-            parentRoute: typeof rootRouteImport;
-        };
+  interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
+    '/kings/create': {
+      id: '/kings/create'
+      path: '/kings/create'
+      fullPath: '/kings/create'
+      preLoaderRoute: typeof KingsCreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kings/$name': {
+      id: '/kings/$name'
+      path: '/kings/$name'
+      fullPath: '/kings/$name'
+      preLoaderRoute: typeof KingsNameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+  }
 }
 
 const rootRouteChildren: RootRouteChildren = {
-    IndexRoute: IndexRoute,
-    KingsNameRoute: KingsNameRoute,
-    KingsCreateRoute: KingsCreateRoute,
-};
+  IndexRoute: IndexRoute,
+  KingsNameRoute: KingsNameRoute,
+  KingsCreateRoute: KingsCreateRoute,
+}
 export const routeTree = rootRouteImport
-    ._addFileChildren(rootRouteChildren)
-    ._addFileTypes<FileRouteTypes>();
+  ._addFileChildren(rootRouteChildren)
+  ._addFileTypes<FileRouteTypes>()
 
-import type { getRouter } from './router.tsx';
-import type { createStart } from '@tanstack/react-start';
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
 declare module '@tanstack/react-start' {
-    interface Register {
-        ssr: true;
-        router: Awaited<ReturnType<typeof getRouter>>;
-    }
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+  }
 }
