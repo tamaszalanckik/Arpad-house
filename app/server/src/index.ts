@@ -45,17 +45,21 @@ function sortKings(kings: any): any {
 }
 
 function checkData(req: CustomRequest, res: Response, next: NextFunction) {
-     const param = req.params.string;
+    const param = req.params.string;
 
     if (!param || typeof param !== 'string') {
         return res.status(400).json({
-            error: 'Invalid identifier parameter',
+            message: 'Invalid identifier parameter',
+            title: 'Invalid Parameter',
+            type: 'error',
         });
     }
 
     if (!param.includes('|')) {
         return res.status(400).json({
-            error: 'Not correct identifier format',
+            message: 'Not correct identifier format',
+            title: 'Invalid Format',
+            type: 'error',
         });
     }
 
@@ -63,7 +67,9 @@ function checkData(req: CustomRequest, res: Response, next: NextFunction) {
 
     if (temp.length !== 2) {
         return res.status(400).json({
-            error: 'Invalid identifier format',
+            message: 'Invalid identifier format',
+            title: 'Invalid Format',
+            type: 'error',
         });
     }
 
@@ -72,19 +78,25 @@ function checkData(req: CustomRequest, res: Response, next: NextFunction) {
 
     if (!kingName) {
         return res.status(400).json({
-            error: 'King name is required',
+            message: 'King name is required',
+            title: 'Missing Name',
+            type: 'warning',
         });
     }
 
     if (isNaN(reignStart)) {
         return res.status(400).json({
-            error: 'Reign start must be a valid number',
+            message: 'Reign start must be a valid number',
+            title: 'Invalid Number',
+            type: 'error',
         });
     }
 
     if (reignStart < 0 || reignStart > 2026) {
         return res.status(400).json({
-            error: 'Reign start is out of valid range',
+            message: 'Reign start is out of valid range',
+            title: 'Invalid Range',
+            type: 'warning',
         });
     }
 
@@ -101,17 +113,13 @@ function checkKing(req: Request, res: Response, next: NextFunction) {
 
     if (!king) {
         return res.status(400).json({
-            error: 'Request body is missing',
+            message: 'Request body is missing',
+            title: 'Missing Body',
+            type: 'error',
         });
     }
 
-    const {
-        name,
-        reign_start,
-        reign_end,
-        coronation_place,
-        info,
-    } = king;
+    const { name, reign_start, reign_end, coronation_place, info } = king;
 
     if (
         !name ||
@@ -121,7 +129,9 @@ function checkKing(req: Request, res: Response, next: NextFunction) {
         reign_end === undefined
     ) {
         return res.status(422).json({
-            error: 'Missing required king fields',
+            message: 'Missing required king fields',
+            title: 'Missing Fields',
+            type: 'warning',
         });
     }
 
@@ -130,7 +140,9 @@ function checkKing(req: Request, res: Response, next: NextFunction) {
         !/^-?\d+$/.test(String(reign_end))
     ) {
         return res.status(422).json({
-            error: 'Reign years must be valid integers',
+            message: 'Reign years must be valid integers',
+            title: 'Invalid Years',
+            type: 'error',
         });
     }
 
@@ -139,13 +151,11 @@ function checkKing(req: Request, res: Response, next: NextFunction) {
 
 app.get('/api/kings/short', async (_, res: Response) => {
     try {
-        const kings = (await prisma.kings.findMany()).map(
-            (king) => ({
-                short: selectHeader(king),
-                name: king.name,
-                reignStart: king.reign_start,
-            })
-        );
+        const kings = (await prisma.kings.findMany()).map((king) => ({
+            short: selectHeader(king),
+            name: king.name,
+            reignStart: king.reign_start,
+        }));
 
         const sorted = sortKings(kings);
 
@@ -252,30 +262,31 @@ app.put(
                 },
                 data: {
                     name: king.name,
-                    reign_start: parseInt(
-                        String(king.reign_start)
-                    ),
-                    reign_end: parseInt(
-                        String(king.reign_end)
-                    ),
-                    coronation_place:
-                        king.coronation_place,
+                    reign_start: parseInt(String(king.reign_start)),
+                    reign_end: parseInt(String(king.reign_end)),
+                    coronation_place: king.coronation_place,
                     info: king.info,
                 },
             });
 
             if (updated.count === 0) {
                 return res.status(404).json({
-                    error: 'King not found',
+                    message: 'King not found',
+                    title: 'Not Found',
+                    type: 'error',
                 });
             }
 
             return res.status(200).json({
                 message: 'King updated successfully',
+                title: 'Update Successful',
+                type: 'success',
             });
         } catch (err) {
             return res.status(500).json({
-                error: 'Failed to update king',
+                message: 'Failed to update king',
+                title: 'Server Error',
+                type: 'error',
             });
         }
     }
@@ -306,16 +317,22 @@ app.delete(
 
             if (deleted.count === 0) {
                 return res.status(404).json({
-                    error: 'King not found',
+                    message: 'King not found',
+                    title: 'Not Found',
+                    type: 'error',
                 });
             }
 
             return res.status(200).json({
                 message: 'King deleted successfully',
+                title: 'Delete Successful',
+                type: 'success',
             });
         } catch (err) {
             return res.status(500).json({
-                error: 'Failed to delete king',
+                message: 'Failed to delete king',
+                title: 'Server Error',
+                type: 'error',
             });
         }
     }
@@ -338,9 +355,7 @@ app.post(
                             },
                         },
                         {
-                            reign_start: parseInt(
-                                String(king.reign_start)
-                            ),
+                            reign_start: parseInt(String(king.reign_start)),
                         },
                     ],
                 },
@@ -348,32 +363,33 @@ app.post(
 
             if (existing) {
                 return res.status(409).json({
-                    error: 'King already exists with this reign start',
+                    message: 'King already exists with this reign start',
+                    title: 'Duplicate King',
+                    type: 'warning',
                 });
             }
 
             const createdKing = await prisma.kings.create({
                 data: {
                     name: king.name,
-                    reign_start: parseInt(
-                        String(king.reign_start)
-                    ),
-                    reign_end: parseInt(
-                        String(king.reign_end)
-                    ),
-                    coronation_place:
-                        king.coronation_place,
+                    reign_start: parseInt(String(king.reign_start)),
+                    reign_end: parseInt(String(king.reign_end)),
+                    coronation_place: king.coronation_place,
                     info: king.info,
                 },
             });
 
             return res.status(201).json({
                 message: 'King created successfully',
+                title: 'Creation Successful',
+                type: 'success',
                 name: createdKing.name,
             });
         } catch (err) {
             return res.status(500).json({
-                error: 'Failed to create king',
+                message: 'Failed to create king',
+                title: 'Server Error',
+                type: 'error',
             });
         }
     }

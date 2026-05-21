@@ -1,6 +1,7 @@
 import { createFileRoute, notFound, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { King } from './-king';
+import { useToast } from '../toast';
 import '../../styles.css';
 
 export const Route = createFileRoute('/kings/$name')({
@@ -31,7 +32,7 @@ export const Route = createFileRoute('/kings/$name')({
 
 function PostComponent() {
     const navigate = useNavigate();
-
+    const { showToast } = useToast();
     const loadedKing = Route.useLoaderData();
 
     const [king, setKing] = useState<King>(
@@ -168,6 +169,24 @@ function PostComponent() {
                     className={update ? 'btn-secondary' : 'btn-primary'}
                     onClick={() => {
                         if (update) {
+                            if (
+                                king.name == '' ||
+                                king.reign_start < 0 ||
+                                king.coronation_place == '' ||
+                                king.reign_end < 0 ||
+                                king.info == ''
+                            ) {
+                                showToast({
+                                    title: 'Missing Fields',
+                                    message:
+                                        'Please fill out all required fields.',
+                                    type: 'warning',
+                                    duration: 4000,
+                                });
+
+                                return;
+                            }
+
                             const data = {
                                 method: 'PUT',
                                 headers: {
@@ -185,7 +204,18 @@ function PostComponent() {
                                     ),
                                 data
                             )
-                                .then(() => {
+                                .then(async (res) => {
+                                    const json = await res.json();
+
+                                    showToast({
+                                        title: json.title,
+                                        message: json.message,
+                                        type: json.type,
+                                        duration: 4000,
+                                    });
+
+                                    if (!res.ok) return;
+
                                     setOriginKing(
                                         new King(
                                             king.name,
@@ -196,7 +226,16 @@ function PostComponent() {
                                         )
                                     );
                                 })
-                                .catch((err: any) => console.log(err));
+                                .catch((err) => {
+                                    showToast({
+                                        title: 'Request Failed',
+                                        message:
+                                            err?.message ||
+                                            'Something went wrong.',
+                                        type: 'error',
+                                        duration: 4000,
+                                    });
+                                });
                         }
                         setUpdate(!update);
                     }}
@@ -223,8 +262,29 @@ function PostComponent() {
                                 ),
                             data
                         )
-                            .then(() => navigate({ to: `/` }))
-                            .catch((err) => console.log(err));
+                            .then(async (res) => {
+                                const json = await res.json();
+
+                                showToast({
+                                    title: json.title,
+                                    message: json.message,
+                                    type: json.type,
+                                    duration: 4000,
+                                });
+
+                                if (!res.ok) return;
+
+                                navigate({ to: `/` });
+                            })
+                            .catch((err) => {
+                                showToast({
+                                    title: 'Request Failed',
+                                    message:
+                                        err?.message || 'Something went wrong.',
+                                    type: 'error',
+                                    duration: 4000,
+                                });
+                            });
                     }}
                 >
                     Törlés

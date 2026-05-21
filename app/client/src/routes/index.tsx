@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useRef, useEffect, useState } from 'react';
+import { useToast } from './toast';
 import '../styles.css';
 
 export const Route = createFileRoute('/')({
@@ -18,6 +19,7 @@ class King {
 
 function RouteComponent() {
     const navigate = useNavigate();
+    const { showToast } = useToast();
     const containerRef = useRef<HTMLDivElement>(null);
     const [kings, setKings] = useState<Array<King>>([]);
 
@@ -25,16 +27,24 @@ function RouteComponent() {
         e.preventDefault();
         const input = e.target.value;
         fetch('http://localhost:80/api/kings/short/' + input)
-            .then((res) => res.json())
-            .then((data) => {
-                const parsed = data;
-                const newKings = parsed.map((parts: King) => {
+            .then(async (res) => {
+                const json = await res.json();
+                if (!res.ok) return;
+
+                const newKings = json.map((parts: King) => {
                     return new King(parts.short, parts.name);
                 });
 
                 setKings(newKings);
             })
-            .catch((err) => console.error(err));
+            .catch((err) => {
+                showToast({
+                    title: 'Request Failed',
+                    message: err?.message || 'Something went wrong.',
+                    type: 'error',
+                    duration: 4000,
+                });
+            });
     }
 
     useEffect(() => {

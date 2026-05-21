@@ -118,12 +118,20 @@ function RouteComponent() {
                 onClick={() => {
                     if (
                         king.name == '' ||
-                        king.reign_start <= -1 ||
+                        king.reign_start < 0 ||
                         king.coronation_place == '' ||
-                        king.reign_end <= -1 ||
+                        king.reign_end < 0 ||
                         king.info == ''
-                    )
+                    ) {
+                        showToast({
+                            title: 'Missing Fields',
+                            message: 'Please fill out all required fields.',
+                            type: 'warning',
+                            duration: 4000,
+                        });
+
                         return;
+                    }
 
                     const data = {
                         method: 'POST',
@@ -137,19 +145,27 @@ function RouteComponent() {
                         .then(async (res) => {
                             const json = await res.json();
 
-                            // showToast({
-                            //     title: json.title,
-                            //     message: json.message,
-                            //     type: json.type,
-                            //     duration: 4000,
-                            // });
+                            showToast({
+                                title: json.title,
+                                message: json.message,
+                                type: json.type,
+                                duration: 4000,
+                            });
 
-                            if (res.ok) {
-                                const name = json.name;
-                                navigate({ to: `/kings/${name}` });
-                            }
+                            if (!res.ok) return;
+
+                            const name = json.name;
+                            navigate({ to: `/kings/${name}` });
                         })
-                        .catch((err) => console.log(err));
+                        .catch((err) => {
+                            showToast({
+                                title: 'Request Failed',
+                                message:
+                                    err?.message || 'Something went wrong.',
+                                type: 'error',
+                                duration: 4000,
+                            });
+                        });
                 }}
             >
                 Bejegyzés a krónikába
