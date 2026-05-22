@@ -147,13 +147,22 @@ function checkKing(req: Request, res: Response, next: NextFunction) {
         });
     }
 
-    if (reign_end < 0 || reign_start < 0 || reign_start > reign_end) {
+    const currentYear = new Date().getFullYear();
+
+    if (
+        reign_end < 0 ||
+        reign_end > currentYear ||
+        reign_start < 0 ||
+        reign_start > currentYear ||
+        reign_start > reign_end
+    ) {
         return res.status(422).json({
             title: 'Hibás dátumok',
             message: 'Kérjük, adjon meg érvényes uralkodási éveket.',
             type: 'warning',
         });
     }
+
     next();
 }
 
