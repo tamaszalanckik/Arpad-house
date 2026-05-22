@@ -82,7 +82,7 @@ function PostComponent() {
                                 }))
                             }
                             value={king.name}
-                            maxLength={70}
+                            maxLength={25}
                             required
                         />
                     </div>
@@ -115,7 +115,7 @@ function PostComponent() {
                                 }))
                             }
                             value={king.coronation_place}
-                            maxLength={50}
+                            maxLength={30}
                             required
                         />
                     </div>
@@ -171,14 +171,48 @@ function PostComponent() {
                         if (update) {
                             if (
                                 king.name == '' ||
-                                king.reign_start < 0 ||
                                 king.coronation_place == '' ||
-                                king.reign_end < 0 ||
                                 king.info == ''
                             ) {
                                 showToast({
                                     title: 'Hiányzó mezők',
-                                    message: 'Kérjük, töltsön ki minden kötelező mezőt.',
+                                    message:
+                                        'Kérjük, töltsön ki minden kötelező mezőt.',
+                                    type: 'warning',
+                                    duration: 4000,
+                                });
+
+                                return;
+                            }
+
+                            if (
+                                !/^[a-zA-Z0-9áéíóöőúüűÁÉÍÓÖŐÚÜŰ() ]+$/.test(
+                                    king.name
+                                )
+                            ) {
+                                showToast({
+                                    title: 'Érvénytelen név',
+                                    message:
+                                        'A név csak magyar betűket, számokat és zárójeleket tartalmazhat.',
+                                    type: 'warning',
+                                    duration: 4000,
+                                });
+
+                                return;
+                            }
+
+                            if (
+                                king.name == originKing.name &&
+                                king.reign_start == originKing.reign_start &&
+                                king.coronation_place ==
+                                    originKing.coronation_place &&
+                                king.reign_end == originKing.reign_end &&
+                                king.info == originKing.info
+                            ) {
+                                showToast({
+                                    title: 'Nincs változás',
+                                    message:
+                                        'Kérjük, módosítson legalább egy mezőt.',
                                     type: 'warning',
                                     duration: 4000,
                                 });
@@ -215,6 +249,8 @@ function PostComponent() {
 
                                     if (!res.ok) return;
 
+                                    setUpdate(!update);
+
                                     setOriginKing(
                                         new King(
                                             king.name,
@@ -235,8 +271,7 @@ function PostComponent() {
                                         duration: 4000,
                                     });
                                 });
-                        }
-                        setUpdate(!update);
+                        } else setUpdate(!update);
                     }}
                 >
                     {update ? 'Módosítások mentése' : 'Adatok szerkesztése'}
@@ -261,30 +296,29 @@ function PostComponent() {
                                 ),
                             data
                         )
-                        .then(async (res) => {
-                            const json = await res.json();
+                            .then(async (res) => {
+                                const json = await res.json();
 
-                            showToast({
-                                title: json.title,
-                                message: json.message,
-                                type: json.type,
-                                duration: 4000,
+                                showToast({
+                                    title: json.title,
+                                    message: json.message,
+                                    type: json.type,
+                                    duration: 4000,
+                                });
+
+                                if (!res.ok) return;
+
+                                navigate({ to: `/` });
+                            })
+                            .catch((err) => {
+                                showToast({
+                                    title: 'Sikertelen kérés',
+                                    message:
+                                        err?.message || 'Valami hiba történt.',
+                                    type: 'error',
+                                    duration: 4000,
+                                });
                             });
-
-                            if (!res.ok) return;
-
-                            navigate({ to: `/` });
-                        })
-                        .catch((err) => {
-                            showToast({
-                                title: 'Sikertelen kérés',
-                                message:
-                                    err?.message ||
-                                    'Valami hiba történt.',
-                                type: 'error',
-                                duration: 4000,
-                            });
-                        });
                     }}
                 >
                     Törlés

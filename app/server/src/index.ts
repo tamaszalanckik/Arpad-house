@@ -140,12 +140,20 @@ function checkKing(req: Request, res: Response, next: NextFunction) {
         !/^-?\d+$/.test(String(reign_end))
     ) {
         return res.status(422).json({
-            message: 'Az uralkodási éveknek érvényes egész számoknak kell lenniük',
+            message:
+                'Az uralkodási éveknek érvényes egész számoknak kell lenniük',
             title: 'Érvénytelen évek',
             type: 'error',
         });
     }
 
+    if (reign_end < 0 || reign_start < 0 || reign_start > reign_end) {
+        return res.status(422).json({
+            title: 'Hibás dátumok',
+            message: 'Kérjük, adjon meg érvényes uralkodási éveket.',
+            type: 'warning',
+        });
+    }
     next();
 }
 
@@ -159,7 +167,6 @@ app.get('/api/kings/short', async (_, res: Response) => {
 
         const sorted = sortKings(kings);
 
-        console.log(sorted);
         return res.status(200).json(sorted);
     } catch (err) {
         return res.status(500).json({

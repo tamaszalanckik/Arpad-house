@@ -40,9 +40,7 @@ function RouteComponent() {
             .catch((err) => {
                 showToast({
                     title: 'Sikertelen kérés',
-                    message:
-                        err?.message ||
-                        'Valami hiba történt.',
+                    message: err?.message || 'Valami hiba történt.',
                     type: 'error',
                     duration: 4000,
                 });

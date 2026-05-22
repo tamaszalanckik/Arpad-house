@@ -2,7 +2,6 @@ INSERT INTO kings (name, reign_start, reign_end, coronation_place, info) VALUES
 ('Vajk (I. István)', 997, 1038, 'Esztergom', 'Magyarország első királya, a keresztény állam megszervezője. Nevéhez fűződik az egyházszervezet kiépítése és a nyugati mintájú királyság megalapítása.'),
 ('Orseolo Péter', 1038, 1041, 'Székesfehérvár', 'Velencei származású uralkodó, István király rokona. Idegen politikája miatt elvesztette a trónt.'),
 ('Aba Sámuel', 1041, 1044, 'Székesfehérvár', 'I. István sógora volt. Uralkodását belső feszültségek jellemezték, végül csatában bukott el.'),
-('Orseolo Péter', 1044, 1046, 'Székesfehérvár', 'Német támogatással tért vissza a hatalomba. Uralkodása ismét rövid ideig tartott.'),
 ('I. András', 1046, 1060, 'Székesfehérvár', 'A pogánylázadások után megszilárdította a keresztény királyságot. Testvérével trónviszályba keveredett.'),
 ('I. Béla', 1060, 1063, 'Székesfehérvár', 'I. András testvére volt. Rövid uralma alatt igyekezett megerősíteni hatalmát.'),
 ('Salamon', 1063, 1074, 'Székesfehérvár', 'Gyermekkorában került trónra. Hosszú belháborúk jellemezték uralmát.'),

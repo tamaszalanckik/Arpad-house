@@ -10,7 +10,7 @@ export const Route = createFileRoute('/kings/create')({
 function RouteComponent() {
     const navigate = useNavigate();
     const { showToast } = useToast();
-    const [king, setKing] = useState<King>(new King('', -1, -1, '', ''));
+    const [king, setKing] = useState<King>(new King('', 0, 0, '', ''));
 
     return (
         <div className="arpad-form-container">
@@ -34,7 +34,7 @@ function RouteComponent() {
                         }))
                     }
                     value={king.name}
-                    maxLength={70}
+                    maxLength={25}
                     required
                 />
             </div>
@@ -52,8 +52,6 @@ function RouteComponent() {
                         }))
                     }
                     value={king.reign_start}
-                    min={0}
-                    max={2026}
                     required
                 />
             </div>
@@ -71,7 +69,7 @@ function RouteComponent() {
                         }))
                     }
                     value={king.coronation_place}
-                    maxLength={50}
+                    maxLength={30}
                     required
                 />
             </div>
@@ -89,8 +87,6 @@ function RouteComponent() {
                         }))
                     }
                     value={king.reign_end}
-                    min={0}
-                    max={2026}
                     required
                 />
             </div>
@@ -118,14 +114,27 @@ function RouteComponent() {
                 onClick={() => {
                     if (
                         king.name == '' ||
-                        king.reign_start < 0 ||
                         king.coronation_place == '' ||
-                        king.reign_end < 0 ||
                         king.info == ''
                     ) {
                         showToast({
                             title: 'Hiányzó mezők',
-                            message: 'Kérjük, töltsön ki minden kötelező mezőt.',
+                            message:
+                                'Kérjük, töltsön ki minden kötelező mezőt.',
+                            type: 'warning',
+                            duration: 4000,
+                        });
+
+                        return;
+                    }
+
+                    if (
+                        !/^[a-zA-Z0-9áéíóöőúüűÁÉÍÓÖŐÚÜŰ() ]+$/.test(king.name)
+                    ) {
+                        showToast({
+                            title: 'Érvénytelen név',
+                            message:
+                                'A név csak magyar betűket, számokat és zárójeleket tartalmazhat.',
                             type: 'warning',
                             duration: 4000,
                         });
@@ -160,9 +169,7 @@ function RouteComponent() {
                         .catch((err) => {
                             showToast({
                                 title: 'Sikertelen kérés',
-                                message:
-                                    err?.message ||
-                                    'Valami hiba történt.',
+                                message: err?.message || 'Valami hiba történt.',
                                 type: 'error',
                                 duration: 4000,
                             });
